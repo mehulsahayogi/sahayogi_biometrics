@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sahayogi Biometrics</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <section id="login-view" class="login hidden">
+    <form id="login-form" class="card login-card" autocomplete="on">
+      <h1>Sahayogi Biometrics</h1>
+      <p class="muted">Sign in to see attendance</p>
+      <label>Username <input id="login-user" name="username" autocomplete="username" required></label>
+      <label>Password <input id="login-pass" name="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="brand">Sahayogi Biometrics</div>
+      <div class="topbar-right">
+        <span id="whoami" class="muted"></span>
+        <button id="logout-btn" class="ghost" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <section class="statusbar" aria-label="System status">
+      <div class="stat"><span class="stat-label">Bridge</span><span id="st-bridge" class="pill">-</span></div>
+      <div class="stat"><span class="stat-label">Device</span><span id="st-device" class="pill">-</span></div>
+      <div class="stat"><span class="stat-label">Last punch</span><span id="st-lastpunch">-</span></div>
+      <div class="stat"><span class="stat-label">Last sync</span><span id="st-lastsync">-</span></div>
+      <div class="stat"><span class="stat-label">Stored punches</span><span id="st-count">-</span></div>
+      <div class="stat sync-box">
+        <button id="sync-btn" class="primary" type="button">Sync Attendance</button>
+        <span id="sync-msg" class="muted" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+    <p id="st-error" class="error banner hidden" role="alert"></p>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="attendance" role="tab">Attendance</button>
+      <button class="tab" data-tab="daily" role="tab">Daily summary</button>
+      <button class="tab admin-only hidden" data-tab="people" role="tab">People &amp; logins</button>
+    </nav>
+
+    <main>
+      <section id="tab-attendance" class="panel">
+        <form id="filters" class="filters">
+          <label>From <input id="f-from" type="date"></label>
+          <label>To <input id="f-to" type="date"></label>
+          <label class="viewall-only">User ID <input id="f-user" type="number" min="0" inputmode="numeric" placeholder="all"></label>
+          <button class="primary" type="submit">Apply</button>
+          <button id="f-clear" class="ghost" type="button">Clear</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>User ID</th><th>Name</th><th>Method</th><th>Status</th></tr></thead>
+            <tbody id="punch-body"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button id="pg-prev" class="ghost" type="button">Previous</button>
+          <span id="pg-info" class="muted"></span>
+          <button id="pg-next" class="ghost" type="button">Next</button>
+        </div>
+      </section>
+
+      <section id="tab-daily" class="panel hidden">
+        <form id="daily-form" class="filters">
+          <label>Date <input id="d-date" type="date"></label>
+          <button class="primary" type="submit">Show</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User ID</th><th>Name</th><th>First punch</th><th>Last punch</th><th>Punches</th></tr></thead>
+            <tbody id="daily-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-people" class="panel hidden">
+        <h2>Names shown in attendance</h2>
+        <p class="muted">Names are not read from the device yet. Type a name and press Enter to save it.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User ID</th><th>Name</th></tr></thead>
+            <tbody id="people-body"></tbody>
+          </table>
+        </div>
+
+        <h2>Offices (bridges)</h2>
+        <p class="muted">Each office runs the Sahayogi Bridge installer on the PC next to its machine. Add the office here, then type the pairing code into the installer.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Office</th><th>Serial</th><th>Time zone</th><th>Bridge</th><th>Last seen</th><th></th></tr></thead>
+            <tbody id="offices-body"></tbody>
+          </table>
+        </div>
+        <div id="pair-card" class="card pair-card hidden" role="status" aria-live="polite">
+          <div class="muted" id="pair-title"></div>
+          <div id="pair-code" class="pair-code"></div>
+          <div class="muted" id="pair-note"></div>
+        </div>
+        <form id="newoffice-form" class="card inline-form">
+          <h3>Add an office</h3>
+          <label>Office name <input id="no-name" required minlength="2" maxlength="80" placeholder="Head office"></label>
+          <label>Machine serial (optional) <input id="no-serial" maxlength="40" placeholder="RSS202503114794"></label>
+          <label>Time zone (optional) <input id="no-tz" maxlength="60" placeholder="Asia/Kolkata"></label>
+          <p id="no-error" class="error" role="alert"></p>
+          <button class="primary" type="submit">Create office and show pairing code</button>
+        </form>
+
+        <h2>Web logins</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Username</th><th>Role</th><th>Linked device user ID</th><th>Active</th></tr></thead>
+            <tbody id="logins-body"></tbody>
+          </table>
+        </div>
+        <form id="newlogin-form" class="card inline-form">
+          <h3>Add a login</h3>
+          <label>Username <input id="nl-user" required minlength="3"></label>
+          <label>Password (10+ characters) <input id="nl-pass" type="password" required minlength="10" autocomplete="new-password"></label>
+          <label>Role
+            <select id="nl-role"><option value="viewer">viewer (own punches only)</option><option value="manager">manager (all + sync)</option><option value="admin">admin</option></select>
+          </label>
+          <label>Linked device user ID <input id="nl-devuser" type="number" min="0" inputmode="numeric"></label>
+          <p id="nl-error" class="error" role="alert"></p>
+          <button class="primary" type="submit">Create login</button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

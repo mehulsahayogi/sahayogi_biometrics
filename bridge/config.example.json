@@ -1,0 +1,7 @@
+{
+  "device": { "host": "192.168.1.130", "port": 5005, "id": 1, "lockDuringCount": true },
+  "server": { "url": "http://127.0.0.1:8090", "tokenFile": "../server/data/device-RSS202503114794.token" },
+  "pollSeconds": 15,
+  "userSyncHours": 6,
+  "dataDir": "data"
+}

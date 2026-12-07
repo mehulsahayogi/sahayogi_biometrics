@@ -1,0 +1,3 @@
+# The VM runs this script with bash, which needs Unix line endings
+*.sh text eol=lf
+*.bin binary

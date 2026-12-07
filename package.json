@@ -1,0 +1,14 @@
+{
+  "name": "sahayogi-biometrics",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Attendance web app + bridge for the realtime T304F MINI. No dependencies (PostgreSQL optional: npm install pg).",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start:server": "node server/index.js",
+    "start:bridge": "node bridge/index.js bridge/config.json",
+    "mock-device": "node test/mock-device.js",
+    "test": "node --test test/"
+  },
+  "optionalDependencies": { "pg": "^8.11.0" }
+}

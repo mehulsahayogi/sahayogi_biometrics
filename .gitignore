@@ -1,0 +1,24 @@
+# Passwords, tokens and attendance data
+server/data/
+bridge/data/
+demo-data/
+bridge/config.json
+*.env
+*.pem
+*.token
+*.db
+*.db-shm
+*.db-wal
+INITIAL_ADMIN_PASSWORD.txt
+*.pcapng
+
+# Logs and process files
+*.log
+*.out
+*.err
+*.pid
+
+# Build output (the EXE is too large for GitHub)
+dist/
+*.tgz
+node_modules/
